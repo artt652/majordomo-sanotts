@@ -14,7 +14,7 @@ require_once dirname(__FILE__) . '/lib/rules.php';
 
 class sanotts extends module
 {
-    const VERSION = '3.2.6';
+    const VERSION = '3.2.7';
     // Движок живёт внутри MajorDoMo (cms/sanotts, см. defaultBase()): туда
     // пишет пользователь веб-сервера на любой системе — Debian, Docker, Termux —
     // без root и sudo.
@@ -118,6 +118,7 @@ class sanotts extends module
             'TASHKEEL'         => '1',
             'STREAM'           => '1',
             'RU_RULES'         => '1',
+            'WS_URL'           => '',    // browser WebSocket URL; empty: page host + WEBSOCKETS_PORT
         );
     }
 
@@ -315,6 +316,40 @@ class sanotts extends module
     private function getWsPort()
     {
         return defined('WEBSOCKETS_PORT') && (int)WEBSOCKETS_PORT > 0 ? (int)WEBSOCKETS_PORT : 8001;
+    }
+
+    /**
+     * Browser WebSocket URL from the settings form: '' (default), host[:port][/path],
+     * ws(s)://… or http(s)://… (mapped to ws/wss). No path → /majordomo. null — invalid.
+     */
+    public static function normalizeWsUrl($url)
+    {
+        $url = trim((string)$url);
+        if ($url === '') return '';
+        if (preg_match('#^http(s?)://#i', $url, $m)) $url = 'ws' . strtolower($m[1]) . '://' . substr($url, strlen($m[0]));
+        elseif (strpos($url, '://') !== false && !preg_match('#^wss?://#i', $url)) return null;
+        elseif (!preg_match('#^wss?://#i', $url)) $url = 'ws://' . $url;
+        if (!preg_match('#^(wss?)://([^\s/?\#]+)(/[^\s]*)?$#i', $url, $m)) return null;
+        return strtolower($m[1]) . '://' . $m[2] . (isset($m[3]) && $m[3] !== '' ? $m[3] : '/majordomo');
+    }
+
+    /** File read by prepend.php on every page (no DB access there); removed when the URL is empty. */
+    public static function wsUrlFile()
+    {
+        return self::defaultBase() . '/ws_url.txt';
+    }
+
+    private function syncWsUrlFile()
+    {
+        $file = self::wsUrlFile();
+        $url = (string)$this->config['WS_URL'];
+        if ($url === '') {
+            if (is_file($file)) @unlink($file);
+            return;
+        }
+        if (is_file($file) && trim((string)@file_get_contents($file)) === $url) return;
+        if (!is_dir(dirname($file))) @mkdir(dirname($file), 0755, true);
+        if (@file_put_contents($file, $url . "\n") === false) $this->log('cannot write ' . $file . ': ' . SanottsEngine::permProblem(SanottsEngine::unwritableDirs(array(dirname($file)))));
     }
 
     private function isWsAlive()
@@ -1703,7 +1738,10 @@ EOD;
             $this->config['STREAM'] = gr('stream', 0) ? '1' : '0';
             // Галочка есть на странице, только когда стоит русский голос.
             if (gr('ru_rules_shown', 0)) $this->config['RU_RULES'] = gr('ru_rules', 0) ? '1' : '0';
+            $ws = self::normalizeWsUrl(gr('ws_url', ''));
+            if ($ws !== null) $this->config['WS_URL'] = $ws;
             $this->saveConfig();
+            $this->syncWsUrlFile();
             $this->redirect('?action=sanotts&tab=settings');
         }
 
@@ -1727,6 +1765,10 @@ EOD;
         $out['STREAM'] = (int)$this->config['STREAM'] ? 'checked' : '';
         $out['RU_RULES'] = (int)$this->config['RU_RULES'] ? 'checked' : '';
         $out['WS_PORT'] = $this->e($this->getWsPort());
+        $out['WS_URL'] = $this->e($this->config['WS_URL']);
+        $out['WS_URL_JS'] = json_encode((string)$this->config['WS_URL'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
+        $out['WS_URL_DEFAULT'] = $this->e('ws://' . LANG_SANOTTS_WS_URL_HOST . ':' . $this->getWsPort() . '/majordomo');
+        $this->syncWsUrlFile();
         $out['TERMINALS'] = $this->terminalsList();
         $out['VERSION'] = self::VERSION;
 

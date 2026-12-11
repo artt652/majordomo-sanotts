@@ -103,7 +103,15 @@
 
   function connect() {
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-    var sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + host + ':' + port + '/majordomo');
+    // Custom URL from the module settings, otherwise the page host and the core port.
+    var url = window.SANOTTS_WS_URL || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + host + ':' + port + '/majordomo');
+    var sock;
+    try {
+      sock = new WebSocket(url);
+    } catch (e) {
+      warn('bad WebSocket URL ' + url, e);
+      return;
+    }
     ws = sock;
 
     sock.onopen = function () {

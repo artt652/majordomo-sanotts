@@ -40,6 +40,11 @@ ob_start(function ($buffer) {
         if (is_array($d) && isset($d['TERMINAL'])) $term = (string)$d['TERMINAL'];
     }
     $termJs = $term !== '' ? 'window.SANOTTS_TERMINAL=' . json_encode($term, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ';' : '';
+    // Custom browser WebSocket URL from the module settings (written on save).
+    $wsUrl = trim((string)@file_get_contents(__DIR__ . '/../../cms/sanotts/ws_url.txt'));
+    if ($wsUrl !== '' && preg_match('#^wss?://[^\s]+$#i', $wsUrl)) {
+        $termJs .= 'window.SANOTTS_WS_URL=window.SANOTTS_WS_URL||' . json_encode($wsUrl, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) . ';';
+    }
     $script = '<script>' . $termJs . 'window.SANOTTS_WS_PORT=window.SANOTTS_WS_PORT||' . $wsPort . ';if(window.top===window.self){var s=document.createElement("script");s.src="/templates/sanotts/js/sanotts.js?' . $jsVer . '";document.body.appendChild(s)}</script>';
     // Только в настоящие страницы. Служебные ответы (запуск заданий и таймеров
     // /objects/?system_call=1&job=… отвечает «OK», AJAX, API) тоже бывают text/html
