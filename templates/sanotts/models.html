@@ -3,7 +3,7 @@
   /* Одна ширина у «Установить» и «Удалить» на любом экране. */
   #model_table .btn-action { width:92px; padding-left:0; padding-right:0; text-align:center; }
   #model_table tr.voice-main td { border-top:1px solid #ddd; vertical-align:middle; }
-  #model_table tr.voice-desc td { border-top:0; padding-top:0; font-size:12px; line-height:1.45; color:#555; }
+  #model_table tr.voice-desc td { border-top:0; padding-top:0; font-size:12px; line-height:1.45; color:inherit; opacity:.75; }
   #model_table .voice-tags { font-size:12px; font-weight:normal; white-space:nowrap; }
   #model_table .voice-more { display:none; }
   #model_table .voice-inst { display:none; }
@@ -25,7 +25,7 @@
     #model_table td.col-act { order:2; flex:0 0 auto; margin-left:8px; }
     /* Перенос: язык и размер — всегда второй строкой. */
     #model_table tr.voice-main:after { content:""; order:3; flex:0 0 100%; height:0; }
-    #model_table td.col-lang, #model_table td.col-size { font-size:12px; color:#555; margin-top:2px; }
+    #model_table td.col-lang, #model_table td.col-size { font-size:12px; color:inherit; opacity:.75; margin-top:2px; }
     #model_table td.col-lang { order:4; flex:0 1 auto; min-width:0; }
     #model_table td.col-size { order:5; flex:0 0 auto; }
     #model_table .voice-inst { display:inline; }

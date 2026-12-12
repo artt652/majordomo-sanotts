@@ -1,13 +1,13 @@
 <style>
 #sanotts_rules td,#sanotts_rules th{vertical-align:middle}
 #sanotts_rules td.st-txt{word-break:break-word}
-#sanotts_rules tr.st-off td.st-txt{color:#999;text-decoration:line-through}
+#sanotts_rules tr.st-off td.st-txt{opacity:.5;text-decoration:line-through}
 #sanotts_rules tr.st-bad td.st-txt{color:#c9302c}
 #sanotts_rules .st-act{white-space:nowrap;text-align:right}
 #sanotts_rules .st-act .btn{padding:2px 7px}
 #sanotts_rules .st-ord .btn{padding:0 5px;line-height:1.2;display:block}
-#sanotts_rules .st-type{font-size:12px;color:#666;white-space:nowrap}
-#sanotts_rules .st-note{font-size:12px;color:#666}
+#sanotts_rules .st-type{font-size:12px;opacity:.75;white-space:nowrap}
+#sanotts_rules .st-note{font-size:12px;opacity:.75}
 #sanotts_rule_form{display:grid;grid-template-columns:1fr 1fr 190px;gap:8px;align-items:center}
 #sanotts_rule_form .st-wide{grid-column:1/-1}
 #sanotts_rule_form .st-btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -115,7 +115,7 @@ function sanottsBtn(icon,title,cls,fn){var b=sanottsEl('button','btn btn-xs '+(c
 function sanottsRulesRender(r){
  sanottsRules=r.rules;
  var tb=document.getElementById('sanotts_rules_body');tb.innerHTML='';
- if(!r.rules.length){var tr=sanottsEl('tr'),td=sanottsEl('td','',"<#LANG_SANOTTS_RULES_EMPTY#>");td.colSpan=7;td.style.color='#777';tr.appendChild(td);tb.appendChild(tr);}
+ if(!r.rules.length){var tr=sanottsEl('tr'),td=sanottsEl('td','',"<#LANG_SANOTTS_RULES_EMPTY#>");td.colSpan=7;td.style.opacity=".75";tr.appendChild(td);tb.appendChild(tr);}
  r.rules.forEach(function(x,i){
   var tr=sanottsEl('tr',(x.active?'':'st-off')+(x.valid?'':' st-bad'));
   var o=sanottsEl('td','st-ord');
