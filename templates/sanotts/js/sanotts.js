@@ -101,10 +101,26 @@
   // Для отладки из консоли браузера: sanottsPlay('/cms/cached/voice/….wav')
   window.sanottsPlay = playSound;
 
+  // Page opened from the local network: localhost, private/link-local IPv4 and IPv6,
+  // single-label names and .local/.lan/.home/.internal names.
+  function isLocalHost(h) {
+    h = String(h || '').toLowerCase().replace(/^\[|\]$/g, '');
+    if (h === '' || h === 'localhost' || h.indexOf('.') < 0 && h.indexOf(':') < 0) return true;
+    if (/\.(local|lan|home|internal|localdomain|home\.arpa)$/.test(h)) return true;
+    var m = h.match(/^(\d+)\.(\d+)\.\d+\.\d+$/);
+    if (m) {
+      var a = +m[1], b = +m[2];
+      return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+        (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127);
+    }
+    return h === '::1' || /^f[cd][0-9a-f]{2}:/.test(h) || /^fe[89ab][0-9a-f]:/.test(h);
+  }
+
   function connect() {
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-    // Custom URL from the module settings, otherwise the page host and the core port.
-    var url = window.SANOTTS_WS_URL || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + host + ':' + port + '/majordomo');
+    // Custom URL from the settings is for external access only: on a local page the core port works.
+    var url = (window.SANOTTS_WS_URL && !isLocalHost(host)) ? window.SANOTTS_WS_URL
+      : ((location.protocol === 'https:' ? 'wss://' : 'ws://') + host + ':' + port + '/majordomo');
     var sock;
     try {
       sock = new WebSocket(url);
